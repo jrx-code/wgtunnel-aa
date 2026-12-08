@@ -393,6 +393,27 @@ fun AutoTunnelScreen(
                 onClick = { viewModel.setStartAtBoot(!uiState.autoTunnelSettings.startOnBoot) },
             )
             if (!isTv) {
+                val pauseOnAndroidAuto = uiState.autoTunnelSettings.isAndroidAutoPauseEnabled
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.DirectionsCar, contentDescription = null) },
+                    title = stringResource(R.string.android_auto_pause),
+                    trailing = {
+                        ThemedSwitch(
+                            checked = pauseOnAndroidAuto,
+                            onClick = { viewModel.setAndroidAutoPause(it) },
+                        )
+                    },
+                    description = {
+                        DescriptionText(stringResource(R.string.android_auto_pause_desc))
+                    },
+                    onClick = { viewModel.setAndroidAutoPause(!pauseOnAndroidAuto) },
+                )
+                if (pauseOnAndroidAuto) {
+                    CarBluetoothPicker(
+                        address = uiState.autoTunnelSettings.androidAutoBluetoothAddress,
+                        onAddressSelected = viewModel::setAndroidAutoBluetoothAddress,
+                    )
+                }
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.DirectionsCar, contentDescription = null) },
                     title = stringResource(R.string.android_auto_settle),

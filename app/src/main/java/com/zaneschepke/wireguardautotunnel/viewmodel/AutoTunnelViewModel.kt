@@ -287,6 +287,14 @@ class AutoTunnelViewModel(
         autoTunnelRepository.updateAndroidAutoSettle(enabled)
     }
 
+    fun setAndroidAutoPause(enabled: Boolean) = intent {
+        autoTunnelRepository.updateAndroidAutoPause(enabled)
+    }
+
+    fun setAndroidAutoBluetoothAddress(address: String?) = intent {
+        autoTunnelRepository.updateAndroidAutoBluetoothAddress(address)
+    }
+
     fun removeTunnelNetwork(tunnel: TunnelConfig, ssid: String) = intent {
         tunnelsRepository.save(
             tunnel.copy(

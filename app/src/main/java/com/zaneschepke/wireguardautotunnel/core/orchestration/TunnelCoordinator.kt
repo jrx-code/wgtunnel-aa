@@ -56,7 +56,7 @@ class TunnelCoordinator(
     private val tunnelRepository: TunnelRepository,
     dnsSettingsRepository: RoomDnsSettingsRepository,
     monitoringSettingsRepository: MonitoringSettingsRepository,
-    globalEffectRepository: GlobalEffectRepository,
+    private val globalEffectRepository: GlobalEffectRepository,
     proxyRepository: ProxySettingsRepository,
     lockdownModeRepository: LockdownSettingsRepository,
     private val appStateRepository: AppStateRepository,
@@ -192,6 +192,22 @@ class TunnelCoordinator(
     }
 
     private val tunnelMutex = Mutex()
+
+    // Read and written only while holding tunnelMutex.
+    private var androidAutoPaused = false
+
+    suspend fun setAndroidAutoPaused(paused: Boolean) =
+        withContext(NonCancellable) {
+            tunnelMutex.withLock {
+                androidAutoPaused = paused
+                if (paused) {
+                    backendStatus.value.activeTunnels.keys.forEach { id ->
+                        stopTunnelInternal(id, TunnelActionSource.AUTO_TUNNEL)
+                    }
+                }
+            }
+        }
+
     private val _errors = MutableSharedFlow<TunnelErrorEvent>()
     val errors = _errors.asSharedFlow()
 
@@ -277,6 +293,17 @@ class TunnelCoordinator(
         tunnelConfig: TunnelConfig,
         source: TunnelActionSource,
     ) {
+        if (androidAutoPaused) {
+            if (source != TunnelActionSource.AUTO_TUNNEL) {
+                globalEffectRepository.post(
+                    GlobalSideEffect.Snackbar(
+                        message = StringValue.StringResource(R.string.android_auto_start_blocked),
+                        ToastType.Error,
+                    ),
+                )
+            }
+            return
+        }
 
         val snapshot = getSnapshot()
         var settings = snapshot.general

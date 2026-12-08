@@ -38,4 +38,12 @@ class RoomAutoTunnelSettingsRepository(private val autoTunnelSettingsDao: AutoTu
     override suspend fun updateAndroidAutoSettle(enabled: Boolean) {
         autoTunnelSettingsDao.updateAndroidAutoSettle(enabled)
     }
+
+    override suspend fun updateAndroidAutoPause(enabled: Boolean) {
+        autoTunnelSettingsDao.updateAndroidAutoPause(enabled)
+    }
+
+    override suspend fun updateAndroidAutoBluetoothAddress(address: String?) {
+        autoTunnelSettingsDao.updateAndroidAutoBluetoothAddress(address)
+    }
 }

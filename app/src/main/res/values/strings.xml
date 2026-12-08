@@ -815,4 +815,11 @@
     <string name="widget_connect">Connect</string>
     <string name="widget_disconnect">Disconnect</string>
     <string name="widget_description">Connect and disconnect tunnels from your home screen</string>
+    <string name="android_auto_pause">Pause VPN for Android Auto</string>
+    <string name="android_auto_pause_desc">Disconnect the VPN during Android Auto projection. After disconnecting from the car, Auto-Tunnel resumes its network rules.</string>
+    <string name="android_auto_start_blocked">The VPN is paused while Android Auto is connected</string>
+    <string name="android_auto_bluetooth_car">Car Bluetooth device</string>
+    <string name="android_auto_bluetooth_disabled">Optional. Choose a paired car or adapter to pause the VPN before projection starts.</string>
+    <string name="android_auto_bluetooth_projection_only">Android Auto projection only</string>
+    <string name="android_auto_bluetooth_empty">Pair your car or adapter in Android Bluetooth settings first.</string>
 </resources>

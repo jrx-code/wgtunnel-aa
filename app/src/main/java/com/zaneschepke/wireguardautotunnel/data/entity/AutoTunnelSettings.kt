@@ -35,4 +35,8 @@ data class AutoTunnelSettings(
     val isWifiWithoutInternetAsMobileEnabled: Boolean = true,
     @ColumnInfo(name = "is_android_auto_settle_enabled", defaultValue = "1")
     val isAndroidAutoSettleEnabled: Boolean = true,
+    @ColumnInfo(name = "is_android_auto_pause_enabled", defaultValue = "0")
+    val isAndroidAutoPauseEnabled: Boolean = false,
+    @ColumnInfo(name = "android_auto_bluetooth_address")
+    val androidAutoBluetoothAddress: String? = null,
 )

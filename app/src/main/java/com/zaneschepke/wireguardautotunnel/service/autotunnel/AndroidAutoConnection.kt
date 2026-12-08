@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import timber.log.Timber
 
 /**
@@ -27,12 +28,11 @@ object AndroidAutoConnection {
 
     fun projecting(context: Context): Flow<Boolean> = callbackFlow {
         val appContext = context.applicationContext
-        fun update() {
-            trySend(isProjecting(appContext))
-        }
         val receiver =
             object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) = update()
+                override fun onReceive(context: Context, intent: Intent) {
+                    trySend(Unit)
+                }
             }
         val filter = IntentFilter(ACTION_UPDATED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -41,10 +41,11 @@ object AndroidAutoConnection {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             appContext.registerReceiver(receiver, filter)
         }
-        update()
+        trySend(Unit)
         awaitClose { appContext.unregisterReceiver(receiver) }
     }
         .conflate()
+        .map { isProjecting(context.applicationContext) }
         .flowOn(Dispatchers.IO)
         .distinctUntilChanged()
 

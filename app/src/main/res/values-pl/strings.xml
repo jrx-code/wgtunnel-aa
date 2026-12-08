@@ -630,4 +630,11 @@
         <item quantity="many">Przenieś %d tuneli</item>
         <item quantity="other">Przenieś %d tuneli</item>
     </plurals>
+    <string name="android_auto_pause">Wstrzymaj VPN podczas Android Auto</string>
+    <string name="android_auto_pause_desc">Rozłącza VPN na czas projekcji Android Auto. Po odłączeniu samochodu Auto-Tunnel wznawia działanie według reguł sieci.</string>
+    <string name="android_auto_start_blocked">VPN jest wstrzymany na czas połączenia z Android Auto</string>
+    <string name="android_auto_bluetooth_car">Urządzenie Bluetooth samochodu</string>
+    <string name="android_auto_bluetooth_disabled">Opcjonalnie. Wybierz sparowane auto lub adapter, aby wstrzymać VPN przed rozpoczęciem projekcji.</string>
+    <string name="android_auto_bluetooth_projection_only">Tylko projekcja Android Auto</string>
+    <string name="android_auto_bluetooth_empty">Najpierw sparuj auto lub adapter w ustawieniach Bluetooth Androida.</string>
 </resources>

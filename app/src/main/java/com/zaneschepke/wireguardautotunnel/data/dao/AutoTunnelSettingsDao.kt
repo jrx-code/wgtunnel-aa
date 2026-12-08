@@ -27,4 +27,10 @@ interface AutoTunnelSettingsDao {
 
     @Query("UPDATE auto_tunnel_settings SET is_android_auto_settle_enabled = :enabled")
     suspend fun updateAndroidAutoSettle(enabled: Boolean)
+
+    @Query("UPDATE auto_tunnel_settings SET is_android_auto_pause_enabled = :enabled")
+    suspend fun updateAndroidAutoPause(enabled: Boolean)
+
+    @Query("UPDATE auto_tunnel_settings SET android_auto_bluetooth_address = :address")
+    suspend fun updateAndroidAutoBluetoothAddress(address: String?)
 }

@@ -18,4 +18,6 @@ data class AutoTunnelSettings(
     val trustedNetworkBSSIDs: List<String> = emptyList(),
     val isWifiWithoutInternetAsMobileEnabled: Boolean = true,
     val isAndroidAutoSettleEnabled: Boolean = true,
+    val isAndroidAutoPauseEnabled: Boolean = false,
+    val androidAutoBluetoothAddress: String? = null,
 )

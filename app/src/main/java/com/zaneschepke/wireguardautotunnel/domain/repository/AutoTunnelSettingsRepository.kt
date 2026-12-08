@@ -17,4 +17,8 @@ interface AutoTunnelSettingsRepository {
     suspend fun updateWifiWithoutInternetAsMobile(enabled: Boolean)
 
     suspend fun updateAndroidAutoSettle(enabled: Boolean)
+
+    suspend fun updateAndroidAutoPause(enabled: Boolean)
+
+    suspend fun updateAndroidAutoBluetoothAddress(address: String?)
 }

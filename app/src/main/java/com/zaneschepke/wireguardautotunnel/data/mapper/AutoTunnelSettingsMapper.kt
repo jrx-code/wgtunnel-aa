@@ -20,6 +20,8 @@ fun Entity.toDomain(): Domain =
         trustedNetworkBSSIDs = trustedNetworkBSSIDs,
         isWifiWithoutInternetAsMobileEnabled = isWifiWithoutInternetAsMobileEnabled,
         isAndroidAutoSettleEnabled = isAndroidAutoSettleEnabled,
+        isAndroidAutoPauseEnabled = isAndroidAutoPauseEnabled,
+        androidAutoBluetoothAddress = androidAutoBluetoothAddress,
     )
 
 fun Domain.toEntity(): Entity =
@@ -39,4 +41,6 @@ fun Domain.toEntity(): Entity =
         trustedNetworkBSSIDs = trustedNetworkBSSIDs,
         isWifiWithoutInternetAsMobileEnabled = isWifiWithoutInternetAsMobileEnabled,
         isAndroidAutoSettleEnabled = isAndroidAutoSettleEnabled,
+        isAndroidAutoPauseEnabled = isAndroidAutoPauseEnabled,
+        androidAutoBluetoothAddress = androidAutoBluetoothAddress,
     )

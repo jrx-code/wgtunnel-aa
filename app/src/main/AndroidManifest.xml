@@ -42,6 +42,9 @@
 		android:required="false"/>
 
     <!--Android Auto connection state, for pausing auto tunnel-->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <queries>
         <provider android:authorities="androidx.car.app.connection" />
     </queries>

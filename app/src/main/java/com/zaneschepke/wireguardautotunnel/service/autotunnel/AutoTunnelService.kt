@@ -31,12 +31,15 @@ import com.zaneschepke.wireguardautotunnel.util.extensions.to
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
@@ -84,6 +87,29 @@ class AutoTunnelService : LifecycleService() {
             .onEach { Timber.i("Android Auto projecting: $it") }
             .shareIn(lifecycleScope, SharingStarted.WhileSubscribed(), replay = 1)
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun androidAutoPauseFlow(): Flow<Boolean> =
+        combine(
+                autoTunnelRepository.flow,
+                settingsRepository.flow.map { it.tunnelMode }.distinctUntilChanged(),
+            ) { settings, mode ->
+                (settings.isAndroidAutoPauseEnabled && mode == TunnelMode.VPN) to
+                    settings.androidAutoBluetoothAddress
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (enabled, address) ->
+                if (!enabled) {
+                    flowOf(false)
+                } else {
+                    val carConnected =
+                        address?.let { CarBluetooth.connected(this, it) } ?: flowOf(false)
+                    combine(androidAutoProjecting, carConnected) { projecting, connected ->
+                        projecting || connected
+                    }
+                }
+            }
+            .distinctUntilChanged()
 
     private val autoTunnelStateFlow: Flow<AutoTunnelState> by lazy {
         // Some head units drop and rejoin their Wi-Fi repeatedly, and each tunnel change can
@@ -195,13 +221,27 @@ class AutoTunnelService : LifecycleService() {
     private suspend fun runReconciler() {
         // The wait is unbounded and the reconciler's actions are not cancellable, so it goes first
         tunnelCoordinator.awaitReady()
-        tunnelCoordinator.userOverrideListener = { reconciler.notifyUserOverride() }
-        reconciler.start(autoTunnelStateFlow.map { it.toCore() })
+        var paused = false
         try {
-            awaitCancellation()
+            androidAutoPauseFlow().collect { shouldPause ->
+                if (shouldPause) {
+                    paused = true
+                    reconciler.stop()
+                    tunnelCoordinator.userOverrideListener = null
+                    tunnelCoordinator.setAndroidAutoPaused(true)
+                } else {
+                    if (paused) {
+                        tunnelCoordinator.setAndroidAutoPaused(false)
+                        paused = false
+                    }
+                    tunnelCoordinator.userOverrideListener = { reconciler.notifyUserOverride() }
+                    reconciler.start(autoTunnelStateFlow.map { it.toCore() })
+                }
+            }
         } finally {
             reconciler.stop()
             tunnelCoordinator.userOverrideListener = null
+            if (paused) tunnelCoordinator.setAndroidAutoPaused(false)
         }
     }
 
